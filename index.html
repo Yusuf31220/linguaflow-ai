@@ -104,7 +104,24 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
 <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="imageChosen(event)">
 <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="imageChosen(event)">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Supabase guest authentication for the protected Audio Translator function.
+const SUPABASE_URL = 'https://adjauzhhnvozwbigjfah.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Ihthm-s61iqFKrTITAqMbA_CJKeLmNf';
+const audioAuthClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
+async function getAudioAuthHeaders(extra = {}) {
+  let { data: { session } } = await audioAuthClient.auth.getSession();
+  if (!session) {
+    const { data, error } = await audioAuthClient.auth.signInAnonymously();
+    if (error) throw new Error('Guest sign-in failed: ' + error.message);
+    session = data.session;
+  }
+  if (!session?.access_token) throw new Error('Guest login did not return an access token.');
+  return { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + session.access_token, ...extra };
+}
 const languages=[
  ['Arabic','ar','ar-SA'],['Bengali','bn','bn-BD'],['Chinese (Simplified)','zh','zh-CN'],['Dutch','nl','nl-NL'],['English','en','en-US'],['French','fr','fr-FR'],['German','de','de-DE'],['Gujarati','gu','gu-IN'],['Hindi','hi','hi-IN'],['Indonesian','id','id-ID'],['Italian','it','it-IT'],['Japanese','ja','ja-JP'],['Kannada','kn','kn-IN'],['Korean','ko','ko-KR'],['Malay','ms','ms-MY'],['Marathi','mr','mr-IN'],['Persian','fa','fa-IR'],['Polish','pl','pl-PL'],['Portuguese','pt','pt-PT'],['Punjabi','pa','pa-IN'],['Russian','ru','ru-RU'],['Spanish','es','es-ES'],['Swahili','sw','sw-KE'],['Tamil','ta','ta-IN'],['Telugu','te','te-IN'],['Thai','th','th-TH'],['Turkish','tr','tr-TR'],['Urdu','ur','ur-PK'],['Vietnamese','vi','vi-VN'],['Ukrainian','uk','uk-UA']
 ];
@@ -199,13 +216,13 @@ async function transcribeUploadedAudio(){
  btn.disabled=true;btn.textContent='Uploading…';status.textContent='Uploading audio securely…';
  try{
   const form=new FormData();form.append('file',file);
-  const start=await fetch('https://adjauzhhnvozwbigjfah.supabase.co/functions/v1/audio-translator',{method:'POST',body:form});
+  const start=await fetch(SUPABASE_URL+'/functions/v1/audio-translator',{method:'POST',headers:await getAudioAuthHeaders(),body:form});
   let started;const rawStart=await start.text();try{started=JSON.parse(rawStart)}catch(e){throw new Error('Supabase HTTP '+start.status+': '+rawStart.slice(0,700))}if(!start.ok||!started.success){const extra=started.details?(' | Details: '+(typeof started.details==='string'?started.details:JSON.stringify(started.details))):'';throw new Error('Supabase HTTP '+start.status+': '+(started.error||'Audio upload failed.')+extra)}
   const id=started.transcript_id;if(!id)throw new Error('No transcription ID was returned.');
   let result=null;for(let i=0;i<90;i++){
    status.textContent='Transcribing audio… Please wait ('+(i+1)+' / 90)';
    await new Promise(r=>setTimeout(r,2000));
-   const check=await fetch('https://adjauzhhnvozwbigjfah.supabase.co/functions/v1/audio-translator',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',transcript_id:id})});
+   const check=await fetch(SUPABASE_URL+'/functions/v1/audio-translator',{method:'POST',headers:await getAudioAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({action:'status',transcript_id:id})});
    const data=await check.json();if(!check.ok||!data.success)throw new Error(data.error||'Could not check transcription.');
    if(data.status==='completed'){result=data;break}if(data.status==='error')throw new Error(data.error||'Transcription failed.');
   }
