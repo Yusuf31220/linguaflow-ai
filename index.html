@@ -104,24 +104,7 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
 <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="imageChosen(event)">
 <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="imageChosen(event)">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// Supabase guest authentication for the protected Audio Translator function.
-const SUPABASE_URL = 'https://adjauzhhnvozwbigjfah.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Ihthm-s61iqFKrTITAqMbA_CJKeLmNf';
-const audioAuthClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-});
-async function getAudioAuthHeaders(extra = {}) {
-  let { data: { session } } = await audioAuthClient.auth.getSession();
-  if (!session) {
-    const { data, error } = await audioAuthClient.auth.signInAnonymously();
-    if (error) throw new Error('Guest sign-in failed: ' + error.message);
-    session = data.session;
-  }
-  if (!session?.access_token) throw new Error('Guest login did not return an access token.');
-  return { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + session.access_token, ...extra };
-}
 const languages=[
  ['Arabic','ar','ar-SA'],['Bengali','bn','bn-BD'],['Chinese (Simplified)','zh','zh-CN'],['Dutch','nl','nl-NL'],['English','en','en-US'],['French','fr','fr-FR'],['German','de','de-DE'],['Gujarati','gu','gu-IN'],['Hindi','hi','hi-IN'],['Indonesian','id','id-ID'],['Italian','it','it-IT'],['Japanese','ja','ja-JP'],['Kannada','kn','kn-IN'],['Korean','ko','ko-KR'],['Malay','ms','ms-MY'],['Marathi','mr','mr-IN'],['Persian','fa','fa-IR'],['Polish','pl','pl-PL'],['Portuguese','pt','pt-PT'],['Punjabi','pa','pa-IN'],['Russian','ru','ru-RU'],['Spanish','es','es-ES'],['Swahili','sw','sw-KE'],['Tamil','ta','ta-IN'],['Telugu','te','te-IN'],['Thai','th','th-TH'],['Turkish','tr','tr-TR'],['Urdu','ur','ur-PK'],['Vietnamese','vi','vi-VN'],['Ukrainian','uk','uk-UA']
 ];
@@ -157,7 +140,65 @@ async function translateText(){
  finally{btn.disabled=false;btn.textContent='Translate ✦'}
 }
 function decodeHtml(s){let t=document.createElement('textarea');t.innerHTML=s;return t.value}
-function speakResult(){let text=document.getElementById('translatedText').textContent;if(!text)return;if(!('speechSynthesis'in window)){toast('Speech playback is not supported in this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);let lang=languages.find(x=>x[1]===to.value);u.lang=lang?lang[2]:to.value;speechSynthesis.speak(u)}
+function speakInLanguage(text, languageCode) {
+ const value = (text || '').trim();
+ if (!value) { toast('No text available to play.'); return; }
+ if (!('speechSynthesis' in window)) {
+  toast('Speech playback is not supported in this browser.');
+  return;
+ }
+
+ const language = languages.find(x => x[1] === languageCode);
+ const locale = language ? language[2] : languageCode;
+
+ speechSynthesis.cancel();
+
+ function playWithMatchingVoice() {
+  const voices = speechSynthesis.getVoices();
+  const code = (languageCode || '').toLowerCase();
+  const wantedLocale = (locale || '').toLowerCase();
+
+  const voice =
+   voices.find(v => (v.lang || '').toLowerCase() === wantedLocale) ||
+   voices.find(v => (v.lang || '').toLowerCase().startsWith(code + '-')) ||
+   voices.find(v => (v.lang || '').toLowerCase() === code);
+
+  if (!voice) {
+   toast('इस भाषा की आवाज़ आपके फोन में इंस्टॉल नहीं है: ' + locale + '. फोन की Text-to-speech settings में यह भाषा डाउनलोड करें।');
+   return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(value);
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
+  speechSynthesis.speak(utterance);
+ }
+
+ if (speechSynthesis.getVoices().length) {
+  playWithMatchingVoice();
+ } else {
+  let attempts = 0;
+  const timer = setInterval(() => {
+   attempts++;
+   if (speechSynthesis.getVoices().length) {
+    clearInterval(timer);
+    playWithMatchingVoice();
+   } else if (attempts >= 15) {
+    clearInterval(timer);
+    toast('फोन में जरूरी भाषा की Text-to-speech आवाज़ इंस्टॉल करें।');
+   }
+  }, 300);
+ }
+}
+
+function speakResult() {
+ speakInLanguage(
+  document.getElementById('translatedText').textContent,
+  to.value
+ );
+}
 async function copyTextReliable(value){
  if(!value){toast('There is no text to copy.');return}
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);toast('Copied to clipboard.');return}}catch(e){}
@@ -178,7 +219,7 @@ async function processConversation(said,who){
  let src=who==='one'?from.value:to.value,dst=who==='one'?to.value:from.value;
  document.getElementById('conversationText').textContent=(who==='one'?'Person 1: ':'Person 2: ')+said+'\\n\\nTranslating…';
  try{let out=await getTranslation(said,src,dst);document.getElementById('conversationText').textContent=(who==='one'?'Person 1: ':'Person 2: ')+said+'\\n\\nTranslation: '+out;
- if('speechSynthesis'in window){speechSynthesis.cancel();let utter=new SpeechSynthesisUtterance(out);utter.lang=(languages.find(x=>x[1]===dst)||[])[2]||dst;speechSynthesis.speak(utter)}
+ speakInLanguage(out, dst);
  }catch(e){document.getElementById('conversationText').textContent='Translation service unavailable. Check your internet and try again.'}
 }
 function imagePick(){document.getElementById('imageInput').click()}
@@ -207,8 +248,10 @@ function saveSettings(){from.value=document.getElementById('settingFrom').value;
 function showConversationLabels(){document.getElementById('personOneLang').textContent=languages.find(x=>x[1]===from.value)?.[0]||from.value;document.getElementById('personTwoLang').textContent=languages.find(x=>x[1]===to.value)?.[0]||to.value}
 async function translatePanelText(inputId,resultId){let v=document.getElementById(inputId).value.trim();if(!v){toast('Enter a message first.');return}try{let out=await getTranslation(v,from.value,to.value);document.getElementById(resultId+'Text').textContent=out;document.getElementById(resultId).classList.add('show');recordTranslation(v,out)}catch(e){toast('Translation service unavailable. Check internet and retry.')}} 
 function copyElement(id){copyTextReliable(document.getElementById(id).textContent)}
-function speakElement(id){let v=document.getElementById(id).textContent;if(!v)return;let u=new SpeechSynthesisUtterance(v);u.lang=(languages.find(x=>x[1]===to.value)||[])[2]||to.value;speechSynthesis.speak(u)}
-function renderPractice(){let phrases=['Hello','Thank you','Please help me','Where is the station?','How much does it cost?'];let box=document.getElementById('phraseList');box.innerHTML='';phrases.forEach(q=>{let b=document.createElement('button');b.className='tile';b.style.minHeight='auto';b.textContent=q+'  🔊';b.onclick=async()=>{try{let v=await getTranslation(q,'en',to.value);let u=new SpeechSynthesisUtterance(v);u.lang=(languages.find(x=>x[1]===to.value)||[])[2]||to.value;speechSynthesis.speak(u);toast(v)}catch(e){toast('Could not load phrase.')}};box.append(b)})}
+function speakElement(id) {
+ speakInLanguage(document.getElementById(id).textContent, to.value);
+}
+function renderPractice(){let phrases=['Hello','Thank you','Please help me','Where is the station?','How much does it cost?'];let box=document.getElementById('phraseList');box.innerHTML='';phrases.forEach(q=>{let b=document.createElement('button');b.className='tile';b.style.minHeight='auto';b.textContent=q+'  🔊';b.onclick=async()=>{try{let v=await getTranslation(q,'en',to.value);speakInLanguage(v, to.value);toast(v)}catch(e){toast('Could not load phrase.')}};box.append(b)})}
 document.getElementById('audioFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let a=document.getElementById('audioPlayer');a.src=URL.createObjectURL(f);a.style.display='block';document.getElementById('audioStatus').textContent='Selected: '+f.name+' ('+(f.size/1024/1024).toFixed(2)+' MB). Tap Transcribe & Translate.';document.getElementById('audioTranscriptResult').classList.remove('show');document.getElementById('audioTranslationResult').classList.remove('show');});
 async function transcribeUploadedAudio(){
  const file=document.getElementById('audioFile').files[0];const status=document.getElementById('audioStatus');const btn=document.getElementById('transcribeAudioBtn');
@@ -216,13 +259,13 @@ async function transcribeUploadedAudio(){
  btn.disabled=true;btn.textContent='Uploading…';status.textContent='Uploading audio securely…';
  try{
   const form=new FormData();form.append('file',file);
-  const start=await fetch(SUPABASE_URL+'/functions/v1/audio-translator',{method:'POST',headers:await getAudioAuthHeaders(),body:form});
+  const start=await fetch('https://adjauzhhnvozwbigjfah.supabase.co/functions/v1/audio-translator',{method:'POST',body:form});
   let started;const rawStart=await start.text();try{started=JSON.parse(rawStart)}catch(e){throw new Error('Supabase HTTP '+start.status+': '+rawStart.slice(0,700))}if(!start.ok||!started.success){const extra=started.details?(' | Details: '+(typeof started.details==='string'?started.details:JSON.stringify(started.details))):'';throw new Error('Supabase HTTP '+start.status+': '+(started.error||'Audio upload failed.')+extra)}
   const id=started.transcript_id;if(!id)throw new Error('No transcription ID was returned.');
   let result=null;for(let i=0;i<90;i++){
    status.textContent='Transcribing audio… Please wait ('+(i+1)+' / 90)';
    await new Promise(r=>setTimeout(r,2000));
-   const check=await fetch(SUPABASE_URL+'/functions/v1/audio-translator',{method:'POST',headers:await getAudioAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({action:'status',transcript_id:id})});
+   const check=await fetch('https://adjauzhhnvozwbigjfah.supabase.co/functions/v1/audio-translator',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',transcript_id:id})});
    const data=await check.json();if(!check.ok||!data.success)throw new Error(data.error||'Could not check transcription.');
    if(data.status==='completed'){result=data;break}if(data.status==='error')throw new Error(data.error||'Transcription failed.');
   }
