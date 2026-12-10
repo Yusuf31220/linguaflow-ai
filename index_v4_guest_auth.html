@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d1b">
+<title>LinguaFlow AI — Universal Translator V4</title>
+<style>
+:root{--bg:#070b16;--panel:#10182a;--panel2:#151f35;--line:rgba(151,178,255,.14);--text:#f4f7ff;--muted:#9aa8c5;--blue:#55c7ff;--purple:#9b7bff;--green:#45e0b1;--danger:#ff7d9c;--radius:22px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#20245a 0,transparent 42%),radial-gradient(ellipse at -10% 30%,#0c3450 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button,select,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
+.app{max-width:1100px;margin:auto;padding:18px 18px 100px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 20px}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;box-shadow:0 0 28px #6c8dff55;font-size:22px}.brand h1{font-size:18px;letter-spacing:1.1px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}.topright{display:flex;align-items:center;gap:8px}.pill{border:1px solid var(--line);background:#10182abf;border-radius:999px;padding:8px 12px;color:#c8d5f2;font-size:12px}.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3d9bd6,#8b68e8);display:grid;place-items:center;font-weight:700}
+.hero{padding:27px 24px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(120deg,#13243bdf,#17152fdb);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:#6b65ff22;filter:blur(12px);right:-70px;top:-90px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h2{font-size:clamp(27px,5vw,43px);line-height:1.12;margin:12px 0 9px;max-width:620px}.gradient{background:linear-gradient(90deg,#65d8ff,#ae8cff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:#b1bfd9;max-width:580px;line-height:1.6;margin:0;font-size:14px}.hero-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.primary,.secondary{padding:12px 17px;border-radius:14px;font-weight:700;font-size:13px}.primary{background:linear-gradient(100deg,#39bdf4,#8974ff);box-shadow:0 8px 24px #4a8fff33}.secondary{background:#ffffff0b;border:1px solid var(--line)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:27px 2px 13px}.section-head h3{font-size:16px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tile{min-height:112px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#121d32,#0e1525);transition:.2s}.tile:active,.tile:hover{transform:translateY(-2px);border-color:#6bbdff66}.tile .ico{font-size:23px;display:block;margin-bottom:12px}.tile b{font-size:13px;display:block}.tile small{color:var(--muted);font-size:10px;display:block;margin-top:4px}
+.translator{margin-top:26px;border:1px solid #6daeff35;border-radius:25px;padding:18px;background:linear-gradient(145deg,#111d32,#0c1424);box-shadow:0 18px 50px #0003}.translator-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.translator-top h3{margin:0;font-size:17px}.live{color:var(--green);font-size:11px}.langrow{display:grid;grid-template-columns:1fr 44px 1fr;gap:9px;align-items:center}.langbox{background:#080f1d;border:1px solid var(--line);padding:10px 12px;border-radius:15px}.langbox label{font-size:10px;color:var(--muted);display:block;margin-bottom:5px}.langbox select{width:100%;background:transparent;color:white;border:0;outline:0;font-weight:700;font-size:13px}.langbox option{background:#10182a}.swap{height:42px;width:42px;border-radius:14px;background:#29365a;color:#8edcff;font-size:20px}
+.inputarea{margin-top:13px;background:#080f1d;border:1px solid var(--line);border-radius:16px;padding:13px}.inputarea textarea{width:100%;min-height:78px;resize:vertical;background:transparent;color:var(--text);border:0;outline:0;font-size:14px;line-height:1.5}.inputarea textarea::placeholder{color:#65738f}.inputfoot{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.iconbtn{background:transparent;color:#9eafd0;font-size:18px;padding:5px}.translate-actions{display:flex;gap:9px;margin-top:12px}.translate-actions button{flex:1}.result{margin-top:13px;padding:14px;background:#14243a;border:1px solid #54c6ff3b;border-radius:16px;display:none}.result.show{display:block}.result label{font-size:10px;color:var(--blue);letter-spacing:1px;text-transform:uppercase}.result p{margin:8px 0 12px;line-height:1.55;font-size:15px;white-space:pre-wrap}.result-actions{display:flex;gap:8px}.mini{font-size:11px;background:#ffffff0d;border:1px solid var(--line);padding:8px 11px;border-radius:10px}
+.convo{margin-top:15px;display:none}.convo.show{display:block}.convo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.person{border:1px solid var(--line);background:#0b1424;border-radius:18px;padding:15px;text-align:center}.person .mic{width:66px;height:66px;margin:12px auto;border-radius:50%;background:linear-gradient(135deg,#34b9f4,#806cff);display:grid;place-items:center;font-size:25px;box-shadow:0 0 28px #558fff55}.person h4{margin:0 0 4px}.person p{font-size:11px;color:var(--muted);margin:0 0 12px}.person button{background:#1a2a46;border:1px solid var(--line);padding:9px 12px;border-radius:11px;font-size:11px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.feature{border:1px solid var(--line);border-radius:18px;padding:15px;background:#0e1728}.feature strong{display:block;font-size:13px;margin:8px 0 5px}.feature p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.feature .ficon{font-size:21px}
+.extra-panel{position:relative;margin:18px 0 115px;scroll-margin-bottom:120px}.extra-panel .translator-top{position:sticky;top:0;background:#111d32;padding:5px 0;z-index:2}.bottom{position:fixed;bottom:0;left:0;right:0;background:#080d19ed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom))}.nav{width:min(700px,100%);display:flex;justify-content:space-around}.nav button{background:transparent;color:#7584a3;font-size:10px;display:grid;gap:4px;justify-items:center;min-width:58px}.nav button span{font-size:19px}.nav button.active{color:#7dd9ff}
+.toast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#233552;border:1px solid #6dbbff55;padding:11px 15px;border-radius:12px;font-size:12px;display:none;z-index:10;max-width:90%;text-align:center}.toast.show{display:block}
+.status{font-size:10px;color:#f4c979;margin-top:9px;line-height:1.4}.hidden{display:none!important}
+@media(max-width:680px){.app{padding:13px 13px 95px}.hero{padding:23px 19px}.quick{grid-template-columns:repeat(2,1fr);gap:9px}.tile{min-height:103px;padding:13px}.features{grid-template-columns:1fr 1fr}.top{padding-bottom:14px}.pill{display:none}}
+@media(max-width:380px){.features{grid-template-columns:1fr}.langrow{grid-template-columns:1fr 36px 1fr;gap:5px}.langbox{padding:9px 7px}.langbox select{font-size:11px}.swap{width:36px;height:40px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">文</div><div><h1>LINGUAFLOW <span class="gradient">AI</span></h1><small>UNIVERSAL COMMUNICATION</small></div></div>
+ <div class="topright"><div class="pill">✦ AI Translator</div><div class="avatar">LF</div></div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">✦ One world. Many languages.</div>
+ <h2>Speak freely.<br><span class="gradient">Understand everyone.</span></h2>
+ <p>Break language barriers with voice, text and face-to-face translation — all from one simple place.</p>
+ <div class="hero-actions"><button class="primary" onclick="document.getElementById('translator').scrollIntoView({behavior:'smooth'})">Start translating&nbsp; →</button><button class="secondary" onclick="showConversation()">⇄ Conversation mode</button></div>
+</section>
+
+<div class="section-head"><h3>Explore translator tools</h3><span>YOUR LANGUAGE, YOUR WAY</span></div>
+<section class="quick">
+ <button class="tile" onclick="document.getElementById('translator').scrollIntoView({behavior:'smooth'})"><span class="ico">🎙️</span><b>Voice Translator</b><small>Speak and translate</small></button>
+ <button class="tile" onclick="showConversation()"><span class="ico">👥</span><b>Face-to-Face</b><small>Two-way conversation</small></button>
+ <button class="tile" onclick="cameraPick()"><span class="ico">📷</span><b>Camera Translator</b><small>Translate what you see</small></button>
+ <button class="tile" onclick="imagePick()"><span class="ico">🖼️</span><b>Image Translator</b><small>Translate a picture</small></button>
+ <button class="tile" onclick="openPanel('chatPanel')"><span class="ico">💬</span><b>Chat Translator</b><small>Understand messages</small></button>
+ <button class="tile" onclick="openPanel('audioPanel')"><span class="ico">🎧</span><b>Audio Translator</b><small>Translate recordings</small></button>
+ <button class="tile" onclick="openPanel('learnPanel')"><span class="ico">📚</span><b>Learn Languages</b><small>Practice pronunciation</small></button>
+ <button class="tile" onclick="openHistory()"><span class="ico">🕘</span><b>History</b><small>Recent translations</small></button>
+</section>
+
+<section class="translator" id="translator">
+ <div class="translator-top"><h3>⚡ Quick Translation</h3><span class="live">● READY</span></div>
+ <div class="langrow">
+  <div class="langbox"><label>FROM</label><select id="fromLang"></select></div>
+  <button class="swap" onclick="swapLangs()" aria-label="Swap languages">⇄</button>
+  <div class="langbox"><label>TO</label><select id="toLang"></select></div>
+ </div>
+ <div class="inputarea">
+  <textarea id="sourceText" maxlength="2000" placeholder="Type something or tap the microphone to speak..."></textarea>
+  <div class="inputfoot"><span id="charCount">0 / 2000</span><div><button class="iconbtn" onclick="startDictation()" title="Speak">🎙️</button><button class="iconbtn" onclick="clearText()" title="Clear">✕</button></div></div>
+ </div>
+ <div class="translate-actions"><button class="primary" onclick="translateText()">Translate&nbsp; ✦</button><button class="secondary" onclick="startDictation()">🎙️ Speak</button></div>
+ <div class="result" id="result"><label>TRANSLATION</label><p id="translatedText"></p><div class="result-actions"><button class="mini" onclick="speakResult()">🔊 Listen</button><button class="mini" onclick="copyResult()">▣ Copy</button><button class="mini" onclick="saveCurrentTranslation()">♡ Save</button></div></div>
+ <div class="status" id="apiStatus">Translation uses an online demo translation service. Do not enter passwords, private messages or sensitive personal information.</div>
+</section>
+
+<section class="convo" id="conversation">
+ <div class="section-head"><h3>👥 Face-to-Face Conversation</h3><span>TURN-TAKING MODE</span></div>
+ <div class="convo-grid">
+  <div class="person"><div>🇮🇳</div><h4 id="personOneLang">Hindi</h4><p>Person 1 · Speak your language</p><div class="mic">🎙️</div><button onclick="conversationSpeak('one')">Tap to speak</button></div>
+  <div class="person"><div>🌐</div><h4 id="personTwoLang">English</h4><p>Person 2 · Speak your language</p><div class="mic">🎙️</div><button onclick="conversationSpeak('two')">Tap to speak</button></div>
+ </div>
+ <div class="result show" id="conversationResult"><label>CONVERSATION TRANSCRIPT</label><p id="conversationText">Choose languages above and tap a microphone to begin.</p></div>
+</section>
+
+<div class="section-head"><h3>Made for real-world conversations</h3><span>MORE THAN WORDS</span></div>
+<section class="features">
+ <div class="feature"><div class="ficon">🌍</div><strong>50+ language goal</strong><p>Designed to grow into a multilingual communication platform.</p></div>
+ <div class="feature"><div class="ficon">⚡</div><strong>Fast and simple</strong><p>A clean workflow that keeps translation just one tap away.</p></div>
+ <div class="feature"><div class="ficon">🔊</div><strong>Listen aloud</strong><p>Hear translated text using your device's available speech voices.</p></div>
+ <div class="feature"><div class="ficon">🤝</div><strong>Two-way mode</strong><p>Designed for in-person conversations across languages.</p></div>
+ <div class="feature"><div class="ficon">📱</div><strong>Mobile first</strong><p>Responsive layout for phones, tablets and desktop screens.</p></div>
+ <div class="feature"><div class="ficon">🔐</div><strong>Privacy aware</strong><p>Keep sensitive details out of demo translation requests.</p></div>
+</section>
+</div>
+
+
+<section class="translator extra-panel" id="chatPanel" style="display:none"><div class="translator-top"><h3>💬 Chat Translator</h3><button class="mini" onclick="closePanels()">✕ Close</button></div><p style="color:var(--muted);font-size:12px">Paste a message, then translate it into your selected language.</p><div class="inputarea"><textarea id="chatText" placeholder="Paste a message here..."></textarea></div><div class="translate-actions"><button class="primary" onclick="translatePanelText('chatText','chatResult')">Translate message ✦</button></div><div class="result" id="chatResult"><label>TRANSLATED MESSAGE</label><p id="chatResultText"></p><div class="result-actions"><button class="mini" onclick="copyElement('chatResultText')">▣ Copy</button><button class="mini" onclick="speakElement('chatResultText')">🔊 Listen</button></div></div></section>
+<section class="translator extra-panel" id="audioPanel" style="display:none"><div class="translator-top"><h3>🎧 Audio Translator</h3><button class="mini" onclick="closePanels()">✕ Close</button></div><p style="color:var(--muted);font-size:12px">Upload an audio recording (up to 20 MB). We will transcribe it, translate the words, and let you hear the translation.</p><input id="audioFile" type="file" accept="audio/*" style="width:100%;padding:12px;background:#080f1d;border:1px solid var(--line);border-radius:13px;color:var(--muted)"><audio id="audioPlayer" controls style="width:100%;margin-top:12px;display:none"></audio><div class="translate-actions"><button class="primary" id="transcribeAudioBtn" onclick="transcribeUploadedAudio()">✨ Transcribe & Translate</button></div><div class="result" id="audioTranscriptResult"><label>DETECTED AUDIO TEXT</label><p id="audioTranscriptText"></p></div><div class="result" id="audioTranslationResult"><label>TRANSLATION</label><p id="audioTranslationText"></p><div class="result-actions"><button class="mini" onclick="copyElement('audioTranslationText')">▣ Copy</button><button class="mini" onclick="speakElement('audioTranslationText')">🔊 Play translation</button></div></div><p class="status" id="audioStatus">Select an audio file, then tap Transcribe & Translate. Your AssemblyAI key stays securely on the server.</p></section>
+<section class="translator extra-panel" id="learnPanel" style="display:none"><div class="translator-top"><h3>📚 Language Practice</h3><button class="mini" onclick="closePanels()">✕ Close</button></div><p style="color:var(--muted);font-size:12px">Tap a phrase to hear it in your selected target language.</p><div id="phraseList" style="display:grid;gap:9px"></div></section>
+<section class="translator extra-panel" id="historyPanel" style="display:none"><div class="translator-top"><h3 id="historyTitle">🕘 Translation History</h3><button class="mini" onclick="clearHistory()">Clear</button></div><div id="historyList" style="display:grid;gap:9px"></div></section>
+<div id="settingsModal" style="display:none;position:fixed;inset:0;background:#030713d9;z-index:30;padding:20px;align-items:center;justify-content:center"><div style="width:min(440px,100%);background:#111b30;border:1px solid var(--line);border-radius:22px;padding:20px"><div class="translator-top"><h3>⚙ Settings</h3><button class="mini" onclick="closeSettings()">✕</button></div><label style="display:block;color:var(--muted);font-size:12px;margin:14px 0 6px">Default source language</label><select id="settingFrom" class="langbox" style="width:100%;color:white;background:#080f1d"></select><label style="display:block;color:var(--muted);font-size:12px;margin:14px 0 6px">Default target language</label><select id="settingTo" class="langbox" style="width:100%;color:white;background:#080f1d"></select><label style="display:flex;gap:9px;align-items:center;margin:16px 0;color:#dbe5fb;font-size:12px"><input type="checkbox" id="autoSpeak"> Automatically speak translated text</label><button class="primary" style="width:100%" onclick="saveSettings()">Save settings</button><p class="status">Settings and saved translations are stored on this device.</p></div></div>
+
+<nav class="bottom"><div class="nav">
+ <button class="active" onclick="navTo('top',this)"><span>⌂</span>Home</button>
+ <button onclick="navTo('translator',this)"><span>⇄</span>Translate</button>
+ <button onclick="showConversation();navActive(this)"><span>👥</span>Talk</button>
+ <button onclick="openSaved();navActive(this)"><span>♡</span>Saved</button>
+ <button onclick="openSettings();navActive(this)"><span>⚙</span>Settings</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="imageInput" accept="image/*" class="hidden" onchange="imageChosen(event)">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="imageChosen(event)">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Supabase guest authentication for the protected Audio Translator function.
+const SUPABASE_URL = 'https://adjauzhhnvozwbigjfah.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Ihthm-s61iqFKrTITAqMbA_CJKeLmNf';
+const audioAuthClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
+async function getAudioAuthHeaders(extra = {}) {
+  let { data: { session } } = await audioAuthClient.auth.getSession();
+  if (!session) {
+    const { data, error } = await audioAuthClient.auth.signInAnonymously();
+    if (error) throw new Error('Guest sign-in failed: ' + error.message);
+    session = data.session;
+  }
+  if (!session?.access_token) throw new Error('Guest login did not return an access token.');
+  return { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + session.access_token, ...extra };
+}
+const languages=[
+ ['Arabic','ar','ar-SA'],['Bengali','bn','bn-BD'],['Chinese (Simplified)','zh','zh-CN'],['Dutch','nl','nl-NL'],['English','en','en-US'],['French','fr','fr-FR'],['German','de','de-DE'],['Gujarati','gu','gu-IN'],['Hindi','hi','hi-IN'],['Indonesian','id','id-ID'],['Italian','it','it-IT'],['Japanese','ja','ja-JP'],['Kannada','kn','kn-IN'],['Korean','ko','ko-KR'],['Malay','ms','ms-MY'],['Marathi','mr','mr-IN'],['Persian','fa','fa-IR'],['Polish','pl','pl-PL'],['Portuguese','pt','pt-PT'],['Punjabi','pa','pa-IN'],['Russian','ru','ru-RU'],['Spanish','es','es-ES'],['Swahili','sw','sw-KE'],['Tamil','ta','ta-IN'],['Telugu','te','te-IN'],['Thai','th','th-TH'],['Turkish','tr','tr-TR'],['Urdu','ur','ur-PK'],['Vietnamese','vi','vi-VN'],['Ukrainian','uk','uk-UA']
+];
+const from=document.getElementById('fromLang'),to=document.getElementById('toLang');
+languages.forEach(([name,code])=>{from.add(new Option(name,code));to.add(new Option(name,code))});
+from.value='hi';to.value='en';
+document.getElementById('sourceText').addEventListener('input',e=>document.getElementById('charCount').textContent=e.target.value.length+' / 2000');
+function swapLangs(){let a=from.value;from.value=to.value;to.value=a;let s=document.getElementById('sourceText').value;document.getElementById('sourceText').value=document.getElementById('translatedText').textContent||s;document.getElementById('charCount').textContent=document.getElementById('sourceText').value.length+' / 2000'}
+function clearText(){document.getElementById('sourceText').value='';document.getElementById('charCount').textContent='0 / 2000';document.getElementById('result').classList.remove('show')}
+async function getTranslation(textValue,src,dst){
+ const google='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+encodeURIComponent(src)+'&tl='+encodeURIComponent(dst)+'&dt=t&q='+encodeURIComponent(textValue);
+ try{
+  const r=await fetch(google); if(!r.ok) throw new Error('Google endpoint unavailable');
+  const d=await r.json(); const out=(d[0]||[]).map(x=>x&&x[0]||'').join('');
+  if(out.trim()) return out;
+ }catch(e){}
+ const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(textValue)+'&langpair='+encodeURIComponent(src+'|'+dst);
+ const r=await fetch(url); if(!r.ok) throw new Error('Translation service unavailable');
+ const d=await r.json(); const out=d?.responseData?.translatedText;
+ if(!out) throw new Error('No translation returned');
+ return decodeHtml(out);
+}
+async function translateText(){
+ const textValue=document.getElementById('sourceText').value.trim();if(!textValue){toast('Please enter text or use the microphone first.');return}
+ if(from.value===to.value){document.getElementById('translatedText').textContent=textValue;document.getElementById('result').classList.add('show');return}
+ const btn=document.querySelector('#translator .translate-actions .primary');btn.disabled=true;btn.textContent='Translating…';
+ try{
+  const translated=await getTranslation(textValue,from.value,to.value);
+  document.getElementById('translatedText').textContent=translated;
+  document.getElementById('result').classList.add('show');
+  document.getElementById('apiStatus').textContent='Translation completed using an online machine-translation service. Review important translations before relying on them.';
+ }catch(e){toast('Translation service failed. Check internet and try again.');}
+ finally{btn.disabled=false;btn.textContent='Translate ✦'}
+}
+function decodeHtml(s){let t=document.createElement('textarea');t.innerHTML=s;return t.value}
+function speakResult(){let text=document.getElementById('translatedText').textContent;if(!text)return;if(!('speechSynthesis'in window)){toast('Speech playback is not supported in this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);let lang=languages.find(x=>x[1]===to.value);u.lang=lang?lang[2]:to.value;speechSynthesis.speak(u)}
+async function copyTextReliable(value){
+ if(!value){toast('There is no text to copy.');return}
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);toast('Copied to clipboard.');return}}catch(e){}
+ try{const ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);const ok=document.execCommand('copy');ta.remove();if(ok){toast('Copied to clipboard.');return}}catch(e){}
+ toast('Copy blocked by this browser. Long-press the text and choose Copy.');
+}
+function copyResult(){copyTextReliable(document.getElementById('translatedText').textContent)}
+function startDictation(target='sourceText'){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Voice input is not supported here. Try Chrome on Android.');return}
+ const r=new SR();let l=languages.find(x=>x[1]===(target==='sourceText'?from.value:(target==='one'?from.value:to.value)));r.lang=l?l[2]:'en-US';r.interimResults=false;r.maxAlternatives=1;
+ r.continuous=false;toast('Listening… बोलना शुरू करें।');r.onresult=e=>{let said=e.results[0][0].transcript;if(target==='sourceText'){let el=document.getElementById(target);el.value+=(el.value?' ':'')+said;document.getElementById('charCount').textContent=el.value.length+' / 2000'}else processConversation(said,target)};
+ r.onerror=e=>toast(e.error==='not-allowed'?'Microphone permission denied. Allow microphone in browser settings.':e.error==='no-speech'?'No speech detected. Please try again.':'Voice recognition error: '+e.error);
+ r.onend=()=>{};try{r.start()}catch(e){toast('Microphone could not start. Close other recording apps and retry.')}
+}
+function showConversation(){document.getElementById('conversation').classList.add('show');document.getElementById('conversation').scrollIntoView({behavior:'smooth'});document.getElementById('personOneLang').textContent=languages.find(x=>x[1]===from.value)[0];document.getElementById('personTwoLang').textContent=languages.find(x=>x[1]===to.value)[0]}
+function conversationSpeak(who){showConversation();startDictation(who==='one'?'one':'two')}
+async function processConversation(said,who){
+ let src=who==='one'?from.value:to.value,dst=who==='one'?to.value:from.value;
+ document.getElementById('conversationText').textContent=(who==='one'?'Person 1: ':'Person 2: ')+said+'\\n\\nTranslating…';
+ try{let out=await getTranslation(said,src,dst);document.getElementById('conversationText').textContent=(who==='one'?'Person 1: ':'Person 2: ')+said+'\\n\\nTranslation: '+out;
+ if('speechSynthesis'in window){speechSynthesis.cancel();let utter=new SpeechSynthesisUtterance(out);utter.lang=(languages.find(x=>x[1]===dst)||[])[2]||dst;speechSynthesis.speak(utter)}
+ }catch(e){document.getElementById('conversationText').textContent='Translation service unavailable. Check your internet and try again.'}
+}
+function imagePick(){document.getElementById('imageInput').click()}
+function cameraPick(){document.getElementById('cameraInput').click()}
+function imageChosen(e){if(e.target.files?.length){toast('Image selected. OCR and image-text translation will be added in a future version.');e.target.value=''}}
+function navTo(id,el){if(id==='top')window.scrollTo({top:0,behavior:'smooth'});else document.getElementById(id).scrollIntoView({behavior:'smooth'});navActive(el)}
+function navActive(el){document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+let toastTimer;function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
+
+const HKEY='lf_history_v2',SKEY='lf_saved_v2',PKEY='lf_settings_v2';
+function readStore(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function writeStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function recordTranslation(source,target){let a=readStore(HKEY);a.unshift({source,target,from:from.value,to:to.value,date:new Date().toLocaleString()});writeStore(HKEY,a.slice(0,60))}
+const _translateText=translateText;
+translateText=async function(){const old=document.getElementById('translatedText').textContent;await _translateText();const out=document.getElementById('translatedText').textContent;if(out&&out!==old){recordTranslation(document.getElementById('sourceText').value,out);if(JSON.parse(localStorage.getItem(PKEY)||'{}').autoSpeak)speakResult()}};
+function saveCurrentTranslation(){let source=document.getElementById('sourceText').value.trim(),target=document.getElementById('translatedText').textContent.trim();if(!target){toast('Translate something before saving.');return}let a=readStore(SKEY);a.unshift({source,target,from:from.value,to:to.value,date:new Date().toLocaleString()});writeStore(SKEY,a);renderCards('historyList',a);document.getElementById('historyTitle').textContent='♡ Saved Translations';document.getElementById('historyPanel').style.display='block';toast('Saved. Open Saved below to view it.')}
+function closePanels(){document.querySelectorAll('.extra-panel').forEach(x=>x.style.display='none')}
+function openPanel(id){closePanels();let el=document.getElementById(id);el.style.display='block';el.scrollIntoView({behavior:'smooth'});if(id==='learnPanel')renderPractice()}
+function renderCards(id,arr){let box=document.getElementById(id);box.innerHTML='';if(!arr.length){box.textContent='Nothing here yet.';box.style.color='var(--muted)';return}arr.forEach(x=>{let card=document.createElement('div');card.style.cssText='background:#080f1d;border:1px solid var(--line);padding:12px;border-radius:13px';let meta=document.createElement('small');meta.style.color='var(--muted)';meta.textContent=(x.from||'')+' → '+(x.to||'')+' · '+(x.date||'');let a=document.createElement('p');a.textContent=x.source;a.style.color='#9eafd0';let b=document.createElement('p');b.textContent=x.target;let cp=document.createElement('button');cp.className='mini';cp.textContent='▣ Copy translation';cp.onclick=()=>copyTextReliable(x.target||'');card.append(meta,a,b,cp);box.append(card)})}
+function openHistory(){closePanels();document.getElementById('historyTitle').textContent='🕘 Translation History';document.getElementById('historyPanel').style.display='block';renderCards('historyList',readStore(HKEY));document.getElementById('historyPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+function openSaved(){closePanels();document.getElementById('historyTitle').textContent='♡ Saved Translations';document.getElementById('historyPanel').style.display='block';renderCards('historyList',readStore(SKEY));document.getElementById('historyPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+function clearHistory(){writeStore(HKEY,[]);writeStore(SKEY,[]);renderCards('historyList',[]);toast('History and saved translations cleared.')}
+function openSettings(){let a=document.getElementById('settingFrom'),b=document.getElementById('settingTo');a.innerHTML='';b.innerHTML='';languages.forEach(([n,c])=>{a.add(new Option(n,c));b.add(new Option(n,c))});let cfg=JSON.parse(localStorage.getItem(PKEY)||'{}');a.value=cfg.from||from.value;b.value=cfg.to||to.value;document.getElementById('autoSpeak').checked=!!cfg.autoSpeak;document.getElementById('settingsModal').style.display='flex'}
+function closeSettings(){document.getElementById('settingsModal').style.display='none'}
+function saveSettings(){from.value=document.getElementById('settingFrom').value;to.value=document.getElementById('settingTo').value;localStorage.setItem(PKEY,JSON.stringify({from:from.value,to:to.value,autoSpeak:document.getElementById('autoSpeak').checked}));closeSettings();showConversationLabels();toast('Settings saved.')}
+function showConversationLabels(){document.getElementById('personOneLang').textContent=languages.find(x=>x[1]===from.value)?.[0]||from.value;document.getElementById('personTwoLang').textContent=languages.find(x=>x[1]===to.value)?.[0]||to.value}
+async function translatePanelText(inputId,resultId){let v=document.getElementById(inputId).value.trim();if(!v){toast('Enter a message first.');return}try{let out=await getTranslation(v,from.value,to.value);document.getElementById(resultId+'Text').textContent=out;document.getElementById(resultId).classList.add('show');recordTranslation(v,out)}catch(e){toast('Translation service unavailable. Check internet and retry.')}} 
+function copyElement(id){copyTextReliable(document.getElementById(id).textContent)}
+function speakElement(id){let v=document.getElementById(id).textContent;if(!v)return;let u=new SpeechSynthesisUtterance(v);u.lang=(languages.find(x=>x[1]===to.value)||[])[2]||to.value;speechSynthesis.speak(u)}
+function renderPractice(){let phrases=['Hello','Thank you','Please help me','Where is the station?','How much does it cost?'];let box=document.getElementById('phraseList');box.innerHTML='';phrases.forEach(q=>{let b=document.createElement('button');b.className='tile';b.style.minHeight='auto';b.textContent=q+'  🔊';b.onclick=async()=>{try{let v=await getTranslation(q,'en',to.value);let u=new SpeechSynthesisUtterance(v);u.lang=(languages.find(x=>x[1]===to.value)||[])[2]||to.value;speechSynthesis.speak(u);toast(v)}catch(e){toast('Could not load phrase.')}};box.append(b)})}
+document.getElementById('audioFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let a=document.getElementById('audioPlayer');a.src=URL.createObjectURL(f);a.style.display='block';document.getElementById('audioStatus').textContent='Selected: '+f.name+' ('+(f.size/1024/1024).toFixed(2)+' MB). Tap Transcribe & Translate.';document.getElementById('audioTranscriptResult').classList.remove('show');document.getElementById('audioTranslationResult').classList.remove('show');});
+async function transcribeUploadedAudio(){
+ const file=document.getElementById('audioFile').files[0];const status=document.getElementById('audioStatus');const btn=document.getElementById('transcribeAudioBtn');
+ if(!file){status.textContent='Please select an audio file first.';return}if(file.size>20*1024*1024){status.textContent='File is larger than 20 MB. Please choose a smaller audio file.';return}
+ btn.disabled=true;btn.textContent='Uploading…';status.textContent='Uploading audio securely…';
+ try{
+  const form=new FormData();form.append('file',file);
+  const start=await fetch(SUPABASE_URL+'/functions/v1/audio-translator',{method:'POST',headers:await getAudioAuthHeaders(),body:form});
+  let started;const rawStart=await start.text();try{started=JSON.parse(rawStart)}catch(e){throw new Error('Supabase HTTP '+start.status+': '+rawStart.slice(0,700))}if(!start.ok||!started.success){const extra=started.details?(' | Details: '+(typeof started.details==='string'?started.details:JSON.stringify(started.details))):'';throw new Error('Supabase HTTP '+start.status+': '+(started.error||'Audio upload failed.')+extra)}
+  const id=started.transcript_id;if(!id)throw new Error('No transcription ID was returned.');
+  let result=null;for(let i=0;i<90;i++){
+   status.textContent='Transcribing audio… Please wait ('+(i+1)+' / 90)';
+   await new Promise(r=>setTimeout(r,2000));
+   const check=await fetch(SUPABASE_URL+'/functions/v1/audio-translator',{method:'POST',headers:await getAudioAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({action:'status',transcript_id:id})});
+   const data=await check.json();if(!check.ok||!data.success)throw new Error(data.error||'Could not check transcription.');
+   if(data.status==='completed'){result=data;break}if(data.status==='error')throw new Error(data.error||'Transcription failed.');
+  }
+  if(!result)throw new Error('Transcription is taking too long. Please try again.');
+  if(!result.transcript||!result.transcript.trim())throw new Error('No speech was detected in this audio.');
+  document.getElementById('audioTranscriptText').textContent=result.transcript;document.getElementById('audioTranscriptResult').classList.add('show');
+  status.textContent='Transcription complete. Translating into '+(languages.find(x=>x[1]===to.value)?.[0]||to.value)+'…';
+  const translated=await getTranslation(result.transcript, result.language_code||from.value, to.value);
+  document.getElementById('audioTranslationText').textContent=translated;document.getElementById('audioTranslationResult').classList.add('show');
+  recordTranslation(result.transcript,translated);status.textContent='Done! Audio transcribed and translated.';btn.textContent='✓ Completed';
+ }catch(err){status.textContent='Error: '+(err.message||'Something went wrong.');btn.textContent='Try Again';}
+ finally{btn.disabled=false;if(btn.textContent==='Uploading…')btn.textContent='✨ Transcribe & Translate';}
+}
+async function imageChosen(e){let f=e.target.files?.[0];if(!f)return;toast('Reading text from image…');try{if(!window.Tesseract)await new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});let w=await Tesseract.createWorker('eng');let r=await w.recognize(f);await w.terminate();let v=r.data.text.trim();if(v){document.getElementById('sourceText').value=v;document.getElementById('charCount').textContent=v.length+' / 2000';document.getElementById('translator').scrollIntoView({behavior:'smooth'});toast('Text extracted. Tap Translate.')}else toast('No readable text found.')}catch(err){toast('OCR failed. Check internet and use a clear image.')}e.target.value=''}
+
+</script>
+</body></html>
